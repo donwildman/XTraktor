@@ -25,7 +25,14 @@ Each exported track also gets Rekordbox analysis files with Traktor's beatgrid a
 
 ## Install
 
-On Linux Mint, Ubuntu or Debian (x64), build the `.deb` and install it:
+On Linux Mint, Ubuntu or Debian (x64), download the `.deb` from the [latest release](https://github.com/donwildman/XTraktor/releases/latest) and install it:
+
+```sh
+wget https://github.com/donwildman/XTraktor/releases/download/v0.1.0/xtraktor_0.1.0_amd64.deb
+sudo apt install ./xtraktor_0.1.0_amd64.deb
+```
+
+Or build it from source:
 
 ```sh
 git clone https://github.com/donwildman/XTraktor.git && cd XTraktor
@@ -33,7 +40,7 @@ bun install && bun run dist
 sudo apt install ./release/xtraktor_0.1.0_amd64.deb
 ```
 
-This installs XTraktor to `/opt/XTraktor`, adds it to the menu under Sound & Video, and installs `ffmpeg` if it is missing. Run it from the menu or with `xtraktor`. To remove it: `sudo apt remove xtraktor`.
+Either way, this installs XTraktor to `/opt/XTraktor`, adds it to the menu under Sound & Video, and installs `ffmpeg` if it is missing. Run it from the menu or with `xtraktor`. To remove it: `sudo apt remove xtraktor`.
 
 ## Use
 
