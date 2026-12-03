@@ -1,7 +1,7 @@
 ---
 project: Playlist
 phase: climbing
-progress: 20/20 (deck load open)
+progress: 21/21 (deck load open)
 principal_stated_goal: "Create a Linux app that takes a Traktor-formatted collection file, in xml, and allows the user to select one or more of those playlists to export to a USB stick." (specification.txt) + "various decks - allow for as many as you can, yes copy audio, yes test on the stick"
 ---
 
@@ -43,7 +43,7 @@ principal_stated_goal: "Create a Linux app that takes a Traktor-formatted collec
 - ISC-19: A .deb installer installs XTraktor on Linux Mint with a menu entry and icon, depends on ffmpeg, and the packaged app starts and exports (native rbox module and DB template included). Probe: dpkg-deb -I/-c, and the packaged binary launched from the extracted .deb shows its window. ✅ dpkg-deb shows the desktop entry, icon, .node module and Depends ffmpeg; the extracted packaged binary exported december23 to an empty folder (10 tracks, both DBs, 10 analysed) and was screenshotted
 
 - ISC-20: The source is published at https://github.com/donwildman/XTraktor (also the package homepage) without personal data: no collection.nml, stick backup, test fixture (library + cover art), build output or node_modules, and the shipped DB template carries no residue of the stick it came from. A fresh clone installs and its tests pass or skip cleanly. Probe: git ls-files review, strings on the template, a fresh clone running bun install + bun test. ✅ remote tree holds 24 files and no private data; template VACUUMed (0 free pages, decrypted copy has no track strings) and .pdb pair recreated by rbox; fresh clone: Electron downloads, 3 pass / 12 skip / 0 fail, builds; commit email is the GitHub no-reply address; repo page and README render (Chrome screenshot)
-- ISC-21: A GitHub release v0.1.0 offers the .deb for download, built from the published commit (clean template, real homepage), with a SHA-256 checksum; the README's download commands work as written. Probe: gh release view, download the asset back and compare its checksum, check the template inside it with strings, ls-remote shows the tag.
+- ISC-21: A GitHub release v0.1.0 offers the .deb for download, built from the published commit (clean template, real homepage), with a SHA-256 checksum; the README's download commands work as written. Probe: gh release view, download the asset back and compare its checksum, check the template inside it with strings, ls-remote shows the tag. ✅ release v0.1.0 is published (not a draft), marked Latest, with the .deb and its .sha256; the download through the README URL passes sha256sum -c; the template inside is byte-identical to the clean repo copy (0 track strings) and the homepage is the GitHub URL; the packaged build exported Feb24 (14 tracks analysed); tag v0.1.0 points to 5b2dfe1 on GitHub; release page screenshot taken
 
 ## Anti-criteria
 
