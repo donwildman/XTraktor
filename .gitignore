@@ -1,0 +1,7 @@
+node_modules/
+dist/
+release/
+# private: the developer's Traktor collection, stick backups and the test stick (library + cover art)
+collection.nml
+stick-backup-*/
+test/fixture/

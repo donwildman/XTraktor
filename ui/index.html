@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>XTraktor</title>
+<style>
+  :root { --bg:#15171c; --panel:#1d2027; --line:#2c313b; --text:#e6e8ec; --dim:#8b93a1; --accent:#3b82f6; --warn:#f5a524; --ok:#22c55e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 system-ui, sans-serif; background:var(--bg); color:var(--text); display:flex; flex-direction:column; height:100vh; }
+  header, footer { padding:14px 18px; background:var(--panel); border-color:var(--line); border-style:solid; border-width:0 0 1px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  footer { border-width:1px 0 0; }
+  h1 { font-size:16px; margin:0 12px 0 0; }
+  .brand { display:flex; align-items:center; gap:8px; font-size:18px; letter-spacing:-.2px; }
+  .brand img { width:28px; height:28px; }
+  .brand .x { background:linear-gradient(135deg,#ffc061,#ff4f1f); -webkit-background-clip:text; color:transparent; }
+  button { background:var(--line); color:var(--text); border:0; border-radius:6px; padding:8px 14px; font:inherit; cursor:pointer; }
+  button.primary { background:var(--accent); }
+  button:disabled { opacity:.4; cursor:default; }
+  select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px; font:inherit; min-width:260px; }
+  .dim { color:var(--dim); }
+  .warn { color:var(--warn); }
+  main { flex:1; overflow:auto; padding:10px 18px; }
+  .toolbar { display:flex; gap:8px; align-items:center; margin:6px 0 10px; }
+  .toolbar input { flex:1; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 10px; font:inherit; }
+  details { margin:2px 0; }
+  summary { padding:6px 4px; cursor:pointer; font-weight:600; }
+  label.row { display:flex; gap:10px; align-items:center; padding:5px 8px 5px 24px; border-radius:6px; }
+  label.row:hover { background:var(--panel); }
+  label.row .count { margin-left:auto; }
+  .empty { text-align:center; margin-top:18vh; color:var(--dim); }
+  progress { width:240px; }
+  #status { flex:1; min-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="brand"><img src="../assets/logo.svg" alt=""><span><span class="x">X</span>Traktor</span></h1>
+  <button id="open">Open Traktor collection…</button>
+  <span id="file" class="dim">No collection open</span>
+  <span id="volumes"></span>
+</header>
+
+<main>
+  <div id="list"><p class="empty">Open your Traktor <code>collection.nml</code> to see its playlists.</p></div>
+</main>
+
+<footer>
+  <select id="drive"></select>
+  <button id="refresh" title="Rescan drives">↻</button>
+  <button id="browse">Other folder…</button>
+  <button id="export" class="primary" disabled>Export 0 playlists</button>
+  <progress id="bar" value="0" max="1" hidden></progress>
+  <span id="status" class="dim"></span>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let data = null;
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const checked = () => [...document.querySelectorAll("input.pl:checked")].map((c) => c.value);
+
+function render() {
+  if (!data) return;
+  $("file").textContent = data.file.split("/").pop();
+  $("file").title = data.file;
+  $("volumes").innerHTML = Object.entries(data.volumeMap).filter(([v]) => v.includes(":"))
+    .map(([v, root]) => `<button class="vol" data-v="${esc(v)}" title="Change where ${esc(v)} is">${esc(v)} → ${esc(root || "not found")}</button>`).join(" ");
+  const folders = new Map();
+  for (const p of data.playlists) {
+    const key = p.folder.join(" / ") || "Playlists";
+    folders.set(key, [...(folders.get(key) ?? []), p]);
+  }
+  const keep = new Set(checked());
+  const filter = $("filter")?.value.toLowerCase() ?? "";
+  $("list").innerHTML = `<div class="toolbar"><input id="filter" placeholder="Filter playlists" value="${esc(filter)}"><button id="none">Clear selection</button></div>` +
+    [...folders].map(([folder, pls]) => {
+      const rows = pls.filter((p) => p.name.toLowerCase().includes(filter)).map((p) => `
+        <label class="row"><input type="checkbox" class="pl" value="${esc(p.name)}" ${keep.has(p.name) ? "checked" : ""}>
+        ${esc(p.name)}<span class="count dim">${p.tracks} tracks${p.missing ? ` · <span class="warn">${p.missing} not found</span>` : ""}</span></label>`).join("");
+      return rows && `<details open><summary><input type="checkbox" class="folder"> ${esc(folder)} <span class="dim">(${pls.length})</span></summary>${rows}</details>`;
+    }).join("");
+  $("filter").oninput = () => { render(); const f = $("filter"); f.focus(); f.setSelectionRange(f.value.length, f.value.length); };
+  $("none").onclick = () => { document.querySelectorAll("input.pl").forEach((c) => (c.checked = false)); update(); };
+  document.querySelectorAll("input.folder").forEach((f) => {
+    f.onclick = (e) => e.stopPropagation();
+    f.onchange = () => { f.closest("details").querySelectorAll("input.pl").forEach((c) => (c.checked = f.checked)); update(); };
+  });
+  document.querySelectorAll("input.pl").forEach((c) => (c.onchange = update));
+  document.querySelectorAll("button.vol").forEach((b) => (b.onclick = async () => { data = await api.setVolume(b.dataset.v); render(); }));
+  update();
+}
+
+function update() {
+  const n = checked().length;
+  $("export").textContent = `Export ${n} playlist${n === 1 ? "" : "s"}`;
+  $("export").disabled = !n || !$("drive").value;
+}
+
+async function drives(select) {
+  const list = await api.listDrives();
+  const current = select ?? $("drive").value;
+  if (current && !list.some((d) => d.path === current)) list.push({ path: current, label: current });
+  $("drive").innerHTML = list.length ? list.map((d) => `<option value="${esc(d.path)}">${esc(d.label)} · ${esc(d.path)}</option>`).join("") : `<option value="">No USB drive found</option>`;
+  if (current) $("drive").value = current;
+  update();
+}
+
+$("open").onclick = async () => { const r = await api.openNml(); if (r) { data = r; render(); } };
+$("refresh").onclick = () => drives();
+$("browse").onclick = async () => { const p = await api.pickFolder(); if (p) drives(p); };
+$("drive").onchange = update;
+api.onProgress((done, total, label) => { $("bar").hidden = false; $("bar").max = total; $("bar").value = done; $("status").textContent = label; });
+
+$("export").onclick = async () => {
+  const names = checked();
+  $("export").disabled = true; $("status").className = "dim";
+  try {
+    const r = await api.export(names, $("drive").value);
+    const parts = [`✓ ${r.playlists} playlist${r.playlists === 1 ? "" : "s"} exported`, `${r.tracksAdded} new tracks`, `${r.filesCopied} files copied`, `${r.analysed} analysed`];
+    if (r.replaced.length) parts.push(`replaced: ${r.replaced.join(", ")}`);
+    if (r.skipped.length) parts.push(`skipped: ${r.skipped.join(", ")}`);
+    $("status").textContent = parts.join(" · ");
+    $("status").className = "";
+  } catch (e) {
+    $("status").textContent = `Export failed, the drive's library was left as it was: ${e.message}`;
+    $("status").className = "warn";
+  } finally { $("bar").hidden = true; update(); }
+};
+
+drives();
+api.initial().then((r) => { if (r) { data = r; render(); } });
+</script>
+</body>
+</html>

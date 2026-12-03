@@ -1,0 +1,82 @@
+{
+  "name": "xtraktor",
+  "version": "0.1.0",
+  "description": "XTraktor: Traktor playlists to Rekordbox USB",
+  "main": "dist/main.js",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "build": "bun build src/main.ts src/preload.ts --outdir dist --target node --format cjs --external electron --external rbox-js",
+    "start": "bun run build && electron .",
+    "test": "bun test",
+    "dist": "bun run build && electron-builder --linux deb"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "rbox-js": "0.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "XTraktor",
+  "author": {
+    "name": "Don"
+  },
+  "build": {
+    "appId": "za.don.xtraktor",
+    "productName": "XTraktor",
+    "asar": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "ui/**",
+      "assets/*.svg",
+      "assets/*.png",
+      "package.json",
+      "!**/*.test.*"
+    ],
+    "linux": {
+      "target": [
+        "deb"
+      ],
+      "icon": "assets/icon.png",
+      "category": "AudioVideo",
+      "maintainer": "Don",
+      "synopsis": "Export Traktor playlists to a Rekordbox USB",
+      "executableName": "xtraktor"
+    },
+    "deb": {
+      "depends": [
+        "ffmpeg",
+        "util-linux",
+        "libgtk-3-0",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    },
+    "extraResources": [
+      {
+        "from": "assets/template",
+        "to": "template",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
+  },
+  "homepage": "https://github.com/donwildman/XTraktor",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/donwildman/XTraktor.git"
+  },
+  "trustedDependencies": [
+    "electron"
+  ]
+}

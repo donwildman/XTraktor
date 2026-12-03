@@ -1,0 +1,15 @@
+Playlist, a Trakto to Rekordbox playlist exporter
+
+Create a Linux app that takes a Traktor-formatted collection file, in xml, and allows the user to select one or more of those playlists to export to a USB stick.
+
+Requirements:
+- User can select an xml file from their computer.
+- XML file will be Traktor-formatted (example will be given)
+- Playlists must be extracted from that file and presented to the user.
+- User selects one or more playlists using checkboxes
+- Playlists are exported to a USB drive in Rekordbox OneLibrary format (Example will be provided).
+- If the USB does not contain an existing OneLibrary database, the required folders and database must be created
+- If an existing OneLibrary database does exist, add the new playlists to the database, do not overwrite the existing library.
+- if a playlist with the same name exists, prompt the user to confirm that you can replace the existing one, if they do not agree, remove that playlist from the export
+
+

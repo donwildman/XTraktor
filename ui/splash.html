@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self'">
+<title>XTraktor</title>
+<style>
+  html, body { margin:0; height:100%; background:#0e1117; color:#e6e8ec; font-family:Ubuntu, "Noto Sans", sans-serif; overflow:hidden; user-select:none; }
+  body { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+         background:radial-gradient(circle at 50% 38%, #1d2433 0%, #0e1117 70%); }
+  img { width:128px; height:128px; animation:spin-in .9s cubic-bezier(.2,.8,.2,1) both; }
+  h1 { margin:6px 0 0; font-size:44px; font-weight:700; letter-spacing:-.5px; animation:rise .7s .25s both; }
+  h1 .x { background:linear-gradient(135deg,#ffc061,#ff4f1f); -webkit-background-clip:text; color:transparent; }
+  p { margin:0; color:#8b93a1; font-size:15px; animation:rise .7s .4s both; }
+  .bar { position:absolute; left:0; bottom:0; height:3px; width:100%; background:linear-gradient(90deg,#ff4f1f,#ffc061 35%,#6fd6ff 65%,#2a55ff);
+         transform-origin:left; animation:load 3s linear both; }
+  .ver { position:absolute; right:14px; bottom:12px; font-size:12px; color:#5b6372; }
+  @keyframes spin-in { from { opacity:0; transform:rotate(-90deg) scale(.7); } to { opacity:1; transform:none; } }
+  @keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  @keyframes load { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+</style>
+</head>
+<body>
+  <img src="../assets/logo.svg" alt="">
+  <h1><span class="x">X</span>Traktor</h1>
+  <p>Traktor playlists to Rekordbox USB</p>
+  <span class="ver" id="ver"></span>
+  <div class="bar"></div>
+  <script>document.getElementById("ver").textContent = new URLSearchParams(location.search).get("v") ? "v" + new URLSearchParams(location.search).get("v") : "";</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#202838"/>
+      <stop offset="1" stop-color="#0a0c11"/>
+    </linearGradient>
+    <linearGradient id="warm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc061"/>
+      <stop offset="1" stop-color="#ff4f1f"/>
+    </linearGradient>
+    <linearGradient id="cool" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fd6ff"/>
+      <stop offset="1" stop-color="#2a55ff"/>
+    </linearGradient>
+  </defs>
+  <!-- tile -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- record grooves -->
+  <g fill="none" stroke="#ffffff">
+    <circle cx="256" cy="256" r="196" stroke-opacity=".10" stroke-width="3"/>
+    <circle cx="256" cy="256" r="172" stroke-opacity=".06" stroke-width="2"/>
+    <circle cx="256" cy="256" r="150" stroke-opacity=".06" stroke-width="2"/>
+    <circle cx="256" cy="256" r="128" stroke-opacity=".05" stroke-width="2"/>
+  </g>
+  <!-- the X: Traktor (warm) crossing to Rekordbox (cool) -->
+  <line x1="148" y1="148" x2="364" y2="364" stroke="url(#warm)" stroke-width="68" stroke-linecap="round"/>
+  <line x1="364" y1="148" x2="148" y2="364" stroke="#11151d" stroke-width="96" stroke-linecap="round"/>
+  <line x1="364" y1="148" x2="148" y2="364" stroke="url(#cool)" stroke-width="68" stroke-linecap="round"/>
+  <!-- spindle -->
+  <circle cx="256" cy="256" r="15" fill="#0a0c11" stroke="#ffffff" stroke-opacity=".55" stroke-width="4"/>
+</svg>
