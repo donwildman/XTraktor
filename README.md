@@ -32,6 +32,10 @@ wget https://github.com/donwildman/XTraktor/releases/download/v0.1.0/xtraktor_0.
 sudo apt install ./xtraktor_0.1.0_amd64.deb
 ```
 
+Without a terminal: download `xtraktor_0.1.0_amd64.deb` from the [release page](https://github.com/donwildman/XTraktor/releases/latest), double-click it in your file manager, and click **Install** in the package installer that opens.
+
+To check the download, get `xtraktor_0.1.0_amd64.deb.sha256` from the same page and run `sha256sum -c xtraktor_0.1.0_amd64.deb.sha256` in the folder holding both files.
+
 Or build it from source:
 
 ```sh

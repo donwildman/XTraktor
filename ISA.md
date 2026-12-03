@@ -2,7 +2,7 @@
 project: Playlist
 phase: climbing
 progress: 21/21 (deck load open)
-principal_stated_goal: "Create a Linux app that takes a Traktor-formatted collection file, in xml, and allows the user to select one or more of those playlists to export to a USB stick." (specification.txt) + "various decks - allow for as many as you can, yes copy audio, yes test on the stick"
+principal_stated_goal: "Create a Linux app that takes a Traktor-formatted collection file, in xml, and allows the user to select one or more of those playlists to export to a USB stick." (from the original specification.txt, since removed from the repo) + "various decks - allow for as many as you can, yes copy audio, yes test on the stick"
 ---
 
 # XTraktor: Traktor → Rekordbox USB exporter
