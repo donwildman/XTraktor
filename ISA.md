@@ -1,7 +1,7 @@
 ---
 project: Playlist
 phase: climbing
-progress: 21/21 (deck load open)
+progress: 23/23 (deck load open)
 principal_stated_goal: "Create a Linux app that takes a Traktor-formatted collection file, in xml, and allows the user to select one or more of those playlists to export to a USB stick." (from the original specification.txt, since removed from the repo) + "various decks - allow for as many as you can, yes copy audio, yes test on the stick"
 ---
 
@@ -44,6 +44,10 @@ principal_stated_goal: "Create a Linux app that takes a Traktor-formatted collec
 
 - ISC-20: The source is published at https://github.com/donwildman/XTraktor (also the package homepage) without personal data: no collection.nml, stick backup, test fixture (library + cover art), build output or node_modules, and the shipped DB template carries no residue of the stick it came from. A fresh clone installs and its tests pass or skip cleanly. Probe: git ls-files review, strings on the template, a fresh clone running bun install + bun test. ✅ remote tree holds 24 files and no private data; template VACUUMed (0 free pages, decrypted copy has no track strings) and .pdb pair recreated by rbox; fresh clone: Electron downloads, 3 pass / 12 skip / 0 fail, builds; commit email is the GitHub no-reply address; repo page and README render (Chrome screenshot)
 - ISC-21: A GitHub release v0.1.0 offers the .deb for download, built from the published commit (clean template, real homepage), with a SHA-256 checksum; the README's download commands work as written. Probe: gh release view, download the asset back and compare its checksum, check the template inside it with strings, ls-remote shows the tag. ✅ release v0.1.0 is published (not a draft), marked Latest, with the .deb and its .sha256; the download through the README URL passes sha256sum -c; the template inside is byte-identical to the clean repo copy (0 track strings) and the homepage is the GitHub URL; the packaged build exported Feb24 (14 tracks analysed); tag v0.1.0 points to 5b2dfe1 on GitHub; release page screenshot taken
+- ISC-22: Traktor hot cues (CUE_V2 with HOTCUE 0–7) land on the same Rekordbox pads (A–H) and Traktor memory cues (HOTCUE -1) land as memory cues, at the same time; loops keep their length; names and colours carry over where Rekordbox has a field for them. Grid markers are not cues. Written in Rekordbox's own layout: the DAT cue lists and the EXT extended lists. Probe: anlz.test.ts on a synthetic track plus a real track's cues read back against its NML entry. ✅ anlz.test.ts conversion rules (slots, n.n., later-wins, loops, memory dedupe, Traktor memory cue); exporter.test.ts reads 5 exported tracks' DAT and EXT cues back; a field read-back shows DAT hot and memory lists (links, n−1 count, loop end) and EXT names exactly as written
+- ISC-23: Cue timing matches Rekordbox's for the same track, where the fixture holds a track Rekordbox cued from the same source. Probe: compare times in ms. ✅ scripts/score-cues.ts: hot and memory cues match Rekordbox's own conversion on 81/83 fixture tracks (pads, ms times, names); the 2 misses gained Traktor cues after the stick was analysed (Traktor modified 2026, stick analysed 2025); regression test asserts ≥81
+
+- ISC-24: Release v0.2.0 ships cue conversion: package version 0.2.0, CHANGELOG.md lists 0.2.0 and 0.1.0, the README download commands name the 0.2.0 file, and the release carries a .deb built from the tagged commit (clean template) with its checksum; the packaged build writes cues. Probe: gh release view, download + sha256sum -c, dpkg-deb -I version, template strings check, packaged export with cue read-back, ls-remote tag.
 
 ## Anti-criteria
 
@@ -52,9 +56,9 @@ principal_stated_goal: "Create a Linux app that takes a Traktor-formatted collec
 
 ## Out of scope (v1)
 
-- Traktor hot cues and memory cues are not converted yet (empty cue lists are written).
 - PVBR seek index is all zeros, which is what Rekordbox writes for CBR; VBR MP3s may seek less precisely.
 - Song structure (phrases) and vocal detection are not generated.
+- Cue colours (Traktor has none per cue) and the OneLibrary cue table (rbox has no insert for it) are not written; cues live in the ANLZ files, which is where the reference stick holds them too (its OneLibrary cue table is empty).
 - Smartlists (3 in the collection): not static playlists.
 
 ## Decisions

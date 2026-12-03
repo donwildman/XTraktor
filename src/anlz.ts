@@ -4,6 +4,7 @@ import { execFile } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { Anlz, anlzDirUsb, CueListType } from "rbox-js";
+import type { TraktorCue } from "./nml";
 
 const RATE = 44100;
 const COLS_PER_SEC = 150; // detail waveforms: one column per 1/150 s, as Rekordbox
@@ -105,8 +106,64 @@ export function beatGrid(bpm: number, markerMs: number, seconds: number) {
 
 const emptyCues = (listType: CueListType) => ({ listType, cues: [], memoryCount: -1 });
 
+/** A Rekordbox cue: pad 1–8 (A–H) for a hot cue, 0 for a memory cue. Times in ms; loopEnd null for a point cue. */
+export type RbCue = { pad: number; time: number; loopEnd: number | null; comment: string };
+
+/**
+ * Traktor cues as Rekordbox lays them out when it converts a Traktor collection itself (84 reference tracks on a
+ * Rekordbox-made stick): slot N → pad N+1, time rounded to the ms, "n.n." named "Cue N", a later cue on a taken
+ * slot replaces the earlier one, and every distinct hot-cue time is also a memory cue. Traktor memory cues
+ * (slot -1) are memory cues too. Fade-in/out and load cues have no Rekordbox type and become point cues.
+ */
+export function convertCues(cues: TraktorCue[]): { hot: RbCue[]; memory: RbCue[] } {
+  const toRb = (c: TraktorCue, pad: number): RbCue => ({
+    pad,
+    time: Math.round(c.start),
+    loopEnd: c.type === 5 && c.len > 0 ? Math.round(c.start + c.len) : null,
+    comment: c.name === "n.n." ? (pad ? `Cue ${pad}` : "") : c.name,
+  });
+  const slots = new Map<number, RbCue>();
+  for (const c of cues) if (c.hotcue >= 0 && c.hotcue <= 7) slots.set(c.hotcue, toRb(c, c.hotcue + 1));
+  const hot = [...slots.values()].sort((a, b) => a.pad - b.pad);
+  const memory: RbCue[] = [];
+  const seen = new Set<string>();
+  for (const c of [...hot.map((h) => ({ ...h, pad: 0 })), ...cues.filter((c) => c.hotcue === -1).map((c) => toRb(c, 0))]) {
+    const k = `${c.time}:${c.loopEnd}`;
+    if (!seen.has(k)) { seen.add(k); memory.push(c); }
+  }
+  return { hot, memory: memory.sort((a, b) => a.time - b.time) };
+}
+
+const NO_LOOP = 4294967295; // loop end Rekordbox writes for a point cue
+/** PCOB list (DAT). Memory cues are a linked list in list order: orderFirst = previous index, orderLast = next. */
+function cueList(listType: CueListType, cues: RbCue[]) {
+  const mem = listType === CueListType.MemoryCues;
+  return {
+    listType,
+    memoryCount: mem ? cues.length - 1 : -1, // what Rekordbox writes: n-1 for memory lists, -1 for hot cues
+    cues: cues.map((c, i) => ({
+      hotCue: c.pad, status: 0 as any, cueType: (c.loopEnd === null ? 1 : 2) as any, time: c.time, loopTime: c.loopEnd ?? NO_LOOP,
+      orderFirst: mem && i > 0 ? i - 1 : 65535, orderLast: mem && i < cues.length - 1 ? i + 1 : 65535,
+      headerSize: 28, u4: 0, u5: 0, u6: 0, u7: 0,
+    })),
+  };
+}
+/** PCO2 list (EXT): adds the comment; colour left unset (index 0), so the deck uses its default. */
+function extendedCueList(listType: CueListType, cues: RbCue[]) {
+  return {
+    listType,
+    cues: cues.map((c) => ({
+      hotCue: c.pad, cueType: (c.loopEnd === null ? 1 : 2) as any, time: c.time, loopTime: c.loopEnd ?? NO_LOOP,
+      color: 0, loopNumerator: 0, loopDenominator: 0, comment: c.comment,
+      hotCueColorIndex: 0, hotCueColorRed: 0, hotCueColorGreen: 0, hotCueColorBlue: 0,
+      headerSize: 16, u3: 1, u4: 0, u5: 0, commentTrailingNuls: 1, trailingData: new Array(40).fill(0),
+    })),
+  };
+}
+
 /** Writes the three ANLZ files for a track and returns the DAT path to store in the databases. */
-export async function writeAnalysis(usbRoot: string, trackPath: string, sourceFile: string, bpm: number, markerMs: number | null, seconds: number): Promise<string> {
+export async function writeAnalysis(usbRoot: string, trackPath: string, sourceFile: string, bpm: number, markerMs: number | null, seconds: number, traktorCues: TraktorCue[] = []): Promise<string> {
+  const cues = convertCues(traktorCues);
   const dirRel = anlzDirUsb(trackPath); // Rekordbox's own path hash, e.g. /PIONEER/USBANLZ/P04F/0001DDE7
   const dir = join(usbRoot, dirRel);
   mkdirSync(dir, { recursive: true });
@@ -118,8 +175,8 @@ export async function writeAnalysis(usbRoot: string, trackPath: string, sourceFi
   if (bpm > 0 && markerMs !== null) dat.setBeatGrid(beatGrid(bpm, markerMs, seconds)); // no Traktor grid: no beatgrid
   dat.setWaveformPreview({ data: w.preview });
   dat.setTinyWaveformPreview({ data: w.tiny });
-  dat.setHotCues(emptyCues(CueListType.HotCues));
-  dat.setMemoryCues(emptyCues(CueListType.MemoryCues));
+  dat.setHotCues(cueList(CueListType.HotCues, cues.hot));
+  dat.setMemoryCues(cueList(CueListType.MemoryCues, cues.memory));
   dat.dump();
 
   const ext = Anlz.newExt(join(dir, "ANLZ0000.EXT"));
@@ -127,8 +184,8 @@ export async function writeAnalysis(usbRoot: string, trackPath: string, sourceFi
   ext.setWaveformDetail({ data: w.detail });
   ext.setHotCues(emptyCues(CueListType.HotCues));
   ext.setMemoryCues(emptyCues(CueListType.MemoryCues));
-  ext.setExtendedHotCues({ listType: CueListType.HotCues, cues: [] });
-  ext.setExtendedMemoryCues({ listType: CueListType.MemoryCues, cues: [] });
+  ext.setExtendedHotCues(extendedCueList(CueListType.HotCues, cues.hot));
+  ext.setExtendedMemoryCues(extendedCueList(CueListType.MemoryCues, cues.memory));
   ext.setWaveformColorDetail({ data: w.colorDetail, unknown: 9831173 }); // header value Rekordbox writes
   ext.setWaveformColorPreview({ data: w.colorPreview });
   ext.dump();

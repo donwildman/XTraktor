@@ -11,7 +11,7 @@ XTraktor reads your Traktor `collection.nml`, shows its playlists, and exports t
 | OneLibrary | `PIONEER/rekordbox/exportLibrary.db` | CDJ-3000X, OPUS-QUAD, XDJ-AZ and other OneLibrary devices |
 | Device Library | `PIONEER/rekordbox/export.pdb` + `exportExt.pdb` | CDJ-2000NXS2, CDJ-3000, XDJ and older Pioneer players |
 
-Each exported track also gets Rekordbox analysis files with Traktor's beatgrid and waveforms (overview, blue, RGB and 3-band), so the decks show a waveform without analysing anything.
+Each exported track also gets Rekordbox analysis files with Traktor's beatgrid, hot cues and memory cues, and waveforms (overview, blue, RGB and 3-band), so the decks show a waveform and your cues without analysing anything.
 
 ## Features
 
@@ -22,6 +22,7 @@ Each exported track also gets Rekordbox analysis files with Traktor's beatgrid a
 - If a playlist with the same name is already on the stick, it asks whether to replace it. Answer no and that playlist is left out of the export.
 - Backs up the stick's databases before every export and restores them if anything fails.
 - Writes analysis files (`ANLZ0000.DAT`, `.EXT`, `.2EX`) at Rekordbox's own `PIONEER/USBANLZ` paths. Exporting again fills them in for any track on the stick that has none.
+- Converts Traktor cues the way Rekordbox does when it imports a Traktor collection: hot cue 1–8 become pads A–H, loops keep their length, cue names carry over (Traktor's unnamed "n.n." becomes "Cue 2" and so on), and every hot cue is also a memory cue. Traktor memory cues stay memory cues. On a Rekordbox-converted reference stick this matches Rekordbox's cues exactly on every track whose cues hadn't changed since (81 of 83).
 
 ## Install
 
@@ -71,7 +72,8 @@ USB stick ◄── exporter (src/exporter.ts) ◄────┤  copies audio,
 
 ## Known limits
 
-- Traktor hot cues and memory cues are not converted yet; the cue lists on the stick are empty.
+- Cue colours are not carried over (Traktor colours cues by type and has no per-cue colour), so the decks show their default colour. Fade-in, fade-out and load cues have no Rekordbox equivalent and become ordinary cues.
+- Cues are written to the analysis files only. Tracks already on a stick keep the analysis they have, so tracks exported before cue support have no cues until they are exported to a fresh stick.
 - Playlists are written flat at the top level of the stick, not inside Traktor's folders. Smartlists are not exported.
 - The beatgrid has a constant tempo, from Traktor's first grid marker and BPM.
 - Phrase analysis (song structure) and vocal detection are not generated.
@@ -99,10 +101,11 @@ bun run dist         # build the .deb into release/
 | `assets/` | Logo (`logo.svg`, `icon.png`) and the empty database template |
 | `scripts/make-template.ts` | Rebuilds the template from a real Rekordbox export |
 | `scripts/calibrate-anlz.ts` | Scores our waveforms against Rekordbox's for one track |
+| `scripts/score-cues.ts` | Scores our cue conversion against Rekordbox's on a Rekordbox-made stick |
 | `scripts/render-icon.ts` | Renders `logo.svg` to `icon.png` with Electron's Chromium |
 | `test/fixture/` | A copy of a Rekordbox-made stick's databases and analysis files, used by the tests |
 
-Most tests need private data that is not in the repo: a Traktor `collection.nml` in the project root, its audio, and `test/fixture/` (a copy of a Rekordbox-made stick's `PIONEER` folder). Without them those tests are skipped, so a fresh clone reports 3 passed and 12 skipped. The tests only ever write to temporary copies, never to a real stick.
+Most tests need private data that is not in the repo: a Traktor `collection.nml` in the project root, its audio, and `test/fixture/` (a copy of a Rekordbox-made stick's `PIONEER` folder). Without them those tests are skipped, so a fresh clone reports 4 passed and 14 skipped. The tests only ever write to temporary copies, never to a real stick.
 
 The empty database template in `assets/template/` was VACUUMed after its rows were removed, so it carries nothing from the stick it was built from. Re-run that step if you rebuild it with `scripts/make-template.ts`.
 

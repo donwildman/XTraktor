@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { OneLibrary, DeviceLibrary, Anlz } from "rbox-js";
 import { exportPlaylists, findConflicts, contentsPath } from "./exporter";
+import { convertCues } from "./anlz";
 import { loadNml, type Playlist } from "./nml";
 
 // A copy of a real Rekordbox export (84 tracks, 4 playlists). Never the stick itself.
@@ -121,4 +122,22 @@ test.skipIf(!HAVE)("a failed export restores the databases", async () => {
 test.skipIf(!HAVE)("contentsPath matches Rekordbox naming", () => {
   const t = { ...playlists[0].tracks[0], artist: "Ka:lu", album: "", fileName: "x".repeat(60) + ".mp3" };
   expect(contentsPath(t)).toBe(`/Contents/Ka_lu/UnknownAlbum/${"x".repeat(44)}.mp3`);
+});
+
+test.skipIf(!HAVE)("exported tracks carry their Traktor cues in DAT and EXT", async () => {
+  const pl = small("Big Downtempo", 5);
+  await exportPlaylists(usb, [pl], []);
+  const dev = new DeviceLibrary(dir());
+  let withCues = 0;
+  for (const t of pl.tracks) {
+    const c = dev.getContents().find((c) => c.path === contentsPath(t))!;
+    const want = convertCues(t.cues);
+    const dat = Anlz.load(join(usb, c.analysisPath)), ext = Anlz.load(join(usb, c.analysisPath.replace(/DAT$/, "EXT")));
+    expect(dat.getHotCues()!.cues.map((q) => `${q.hotCue}@${q.time}`)).toEqual(want.hot.map((q) => `${q.pad}@${q.time}`));
+    expect(dat.getMemoryCues()!.cues.map((q) => q.time)).toEqual(want.memory.map((q) => q.time));
+    expect(ext.getExtendedHotCues()!.cues.map((q) => q.comment)).toEqual(want.hot.map((q) => q.comment));
+    expect(ext.getExtendedMemoryCues()!.cues.length).toBe(want.memory.length);
+    if (want.hot.length) withCues++;
+  }
+  expect(withCues).toBeGreaterThan(0);
 });

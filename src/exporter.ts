@@ -58,7 +58,7 @@ export async function exportPlaylists(usbRoot: string, playlists: Playlist[], re
     // (dateCreated), and Rekordbox gives a track the same id in both, so unreadable rows fall back to the PDB id.
     const devIds = new Map(dev.getContents().map((c) => [c.path, c.id]));
     const analysed = new Set(dev.getContents().filter((c) => c.analysisPath).map((c) => c.path));
-    const analyse = async (t: Track, path: string) => { report.analysed++; return writeAnalysis(usbRoot, path, t.sourcePath!, t.bpm, t.gridMs, t.seconds); };
+    const analyse = async (t: Track, path: string) => { report.analysed++; return writeAnalysis(usbRoot, path, t.sourcePath!, t.bpm, t.gridMs, t.seconds, t.cues); };
     const today = () => new Date().toISOString().slice(0, 10);
     const oneIds = new Map<string, number>();
     for (const [path, id] of devIds) {

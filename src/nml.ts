@@ -14,12 +14,16 @@ export type Track = {
   keyName: string; // Camelot, e.g. "8A"
   bpm: number;
   gridMs: number | null; // first Traktor grid marker (CUE_V2 TYPE=4), ms
+  cues: TraktorCue[]; // every CUE_V2 except grid markers
   seconds: number;
   bitrate: number; // kbps
   rating: number; // 0-5
   trackNo: number;
   year: number;
 };
+
+/** Traktor CUE_V2. type: 0 cue, 1 fade-in, 2 fade-out, 3 load, 5 loop. hotcue: pad 0–7, or -1 for a memory cue. Times in ms. */
+export type TraktorCue = { type: number; hotcue: number; start: number; len: number; name: string };
 
 export type Playlist = { name: string; folder: string[]; tracks: Track[]; missing: string[] };
 
@@ -87,6 +91,8 @@ export function parseNml(xml: string, volumeMap: Record<string, string>): Playli
       keyName: keyValue === undefined ? "" : CAMELOT[num(keyValue)] ?? "",
       bpm: num(e.TEMPO?.BPM),
       gridMs: ((m) => (m ? num(m.START) : null))(asArray<any>(e.CUE_V2).find((c) => str(c.TYPE) === "4")),
+      cues: asArray<any>(e.CUE_V2).filter((c) => str(c.TYPE) !== "4")
+        .map((c) => ({ type: num(c.TYPE), hotcue: num(c.HOTCUE), start: num(c.START), len: num(c.LEN), name: str(c.NAME) })),
       seconds: Math.round(num(info.PLAYTIME_FLOAT || info.PLAYTIME)),
       bitrate: Math.round(num(info.BITRATE) / 1000),
       rating: Math.round(num(info.RANKING) / 51),
