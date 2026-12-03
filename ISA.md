@@ -1,7 +1,7 @@
 ---
 project: Playlist
 phase: climbing
-progress: 19/19 (deck load open)
+progress: 20/20 (deck load open)
 principal_stated_goal: "Create a Linux app that takes a Traktor-formatted collection file, in xml, and allows the user to select one or more of those playlists to export to a USB stick." (specification.txt) + "various decks - allow for as many as you can, yes copy audio, yes test on the stick"
 ---
 
@@ -42,7 +42,7 @@ principal_stated_goal: "Create a Linux app that takes a Traktor-formatted collec
 - ISC-18: README.md says what XTraktor does, how to install, use, develop and test it, and its known limits, and matches the code. Probe: read it against the code (commands run as written). ✅ bun test, bun run dist and bun start -- collection.nml run as written; the xtraktor command is confirmed in the .deb postinst
 - ISC-19: A .deb installer installs XTraktor on Linux Mint with a menu entry and icon, depends on ffmpeg, and the packaged app starts and exports (native rbox module and DB template included). Probe: dpkg-deb -I/-c, and the packaged binary launched from the extracted .deb shows its window. ✅ dpkg-deb shows the desktop entry, icon, .node module and Depends ffmpeg; the extracted packaged binary exported december23 to an empty folder (10 tracks, both DBs, 10 analysed) and was screenshotted
 
-- ISC-20: The source is published at https://github.com/donwildman/XTraktor (also the package homepage) without personal data: no collection.nml, stick backup, test fixture (library + cover art), build output or node_modules, and the shipped DB template carries no residue of the stick it came from. A fresh clone installs and its tests pass or skip cleanly. Probe: git ls-files review, strings on the template, a fresh clone running bun install + bun test.
+- ISC-20: The source is published at https://github.com/donwildman/XTraktor (also the package homepage) without personal data: no collection.nml, stick backup, test fixture (library + cover art), build output or node_modules, and the shipped DB template carries no residue of the stick it came from. A fresh clone installs and its tests pass or skip cleanly. Probe: git ls-files review, strings on the template, a fresh clone running bun install + bun test. ✅ remote tree holds 24 files and no private data; template VACUUMed (0 free pages, decrypted copy has no track strings) and .pdb pair recreated by rbox; fresh clone: Electron downloads, 3 pass / 12 skip / 0 fail, builds; commit email is the GitHub no-reply address; repo page and README render (Chrome screenshot)
 
 ## Anti-criteria
 
