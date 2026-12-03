@@ -29,20 +29,20 @@ Each exported track also gets Rekordbox analysis files with Traktor's beatgrid, 
 On Linux Mint, Ubuntu or Debian (x64), download the `.deb` from the [latest release](https://github.com/donwildman/XTraktor/releases/latest) and install it:
 
 ```sh
-wget https://github.com/donwildman/XTraktor/releases/download/v0.1.0/xtraktor_0.1.0_amd64.deb
-sudo apt install ./xtraktor_0.1.0_amd64.deb
+wget https://github.com/donwildman/XTraktor/releases/download/v0.2.0/xtraktor_0.2.0_amd64.deb
+sudo apt install ./xtraktor_0.2.0_amd64.deb
 ```
 
-Without a terminal: download `xtraktor_0.1.0_amd64.deb` from the [release page](https://github.com/donwildman/XTraktor/releases/latest), double-click it in your file manager, and click **Install** in the package installer that opens.
+Without a terminal: download `xtraktor_0.2.0_amd64.deb` from the [release page](https://github.com/donwildman/XTraktor/releases/latest), double-click it in your file manager, and click **Install** in the package installer that opens.
 
-To check the download, get `xtraktor_0.1.0_amd64.deb.sha256` from the same page and run `sha256sum -c xtraktor_0.1.0_amd64.deb.sha256` in the folder holding both files.
+To check the download, get `xtraktor_0.2.0_amd64.deb.sha256` from the same page and run `sha256sum -c xtraktor_0.2.0_amd64.deb.sha256` in the folder holding both files.
 
 Or build it from source:
 
 ```sh
 git clone https://github.com/donwildman/XTraktor.git && cd XTraktor
 bun install && bun run dist
-sudo apt install ./release/xtraktor_0.1.0_amd64.deb
+sudo apt install ./release/xtraktor_0.2.0_amd64.deb
 ```
 
 Either way, this installs XTraktor to `/opt/XTraktor`, adds it to the menu under Sound & Video, and installs `ffmpeg` if it is missing. Run it from the menu or with `xtraktor`. To remove it: `sudo apt remove xtraktor`.
@@ -108,6 +108,10 @@ bun run dist         # build the .deb into release/
 Most tests need private data that is not in the repo: a Traktor `collection.nml` in the project root, its audio, and `test/fixture/` (a copy of a Rekordbox-made stick's `PIONEER` folder). Without them those tests are skipped, so a fresh clone reports 4 passed and 14 skipped. The tests only ever write to temporary copies, never to a real stick.
 
 The empty database template in `assets/template/` was VACUUMed after its rows were removed, so it carries nothing from the stick it was built from. Re-run that step if you rebuild it with `scripts/make-template.ts`.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 
 ## License
 
