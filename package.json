@@ -1,6 +1,6 @@
 {
   "name": "xtraktor",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "XTraktor: Traktor playlists to Rekordbox USB",
   "main": "dist/main.js",
   "license": "GPL-3.0-only",

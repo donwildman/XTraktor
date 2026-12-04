@@ -31,20 +31,20 @@ Each exported track also gets Rekordbox analysis files with Traktor's beatgrid, 
 On Linux Mint, Ubuntu or Debian (x64), download the `.deb` from the [latest release](https://github.com/donwildman/XTraktor/releases/latest) and install it:
 
 ```sh
-wget https://github.com/donwildman/XTraktor/releases/download/v0.2.0/xtraktor_0.2.0_amd64.deb
-sudo apt install ./xtraktor_0.2.0_amd64.deb
+wget https://github.com/donwildman/XTraktor/releases/download/v0.3.0/xtraktor_0.3.0_amd64.deb
+sudo apt install ./xtraktor_0.3.0_amd64.deb
 ```
 
-Without a terminal: download `xtraktor_0.2.0_amd64.deb` from the [release page](https://github.com/donwildman/XTraktor/releases/latest), double-click it in your file manager, and click **Install** in the package installer that opens.
+Without a terminal: download `xtraktor_0.3.0_amd64.deb` from the [release page](https://github.com/donwildman/XTraktor/releases/latest), double-click it in your file manager, and click **Install** in the package installer that opens.
 
-To check the download, get `xtraktor_0.2.0_amd64.deb.sha256` from the same page and run `sha256sum -c xtraktor_0.2.0_amd64.deb.sha256` in the folder holding both files.
+To check the download, get `xtraktor_0.3.0_amd64.deb.sha256` from the same page and run `sha256sum -c xtraktor_0.3.0_amd64.deb.sha256` in the folder holding both files.
 
 Or build it from source:
 
 ```sh
 git clone https://github.com/donwildman/XTraktor.git && cd XTraktor
 bun install && bun run dist
-sudo apt install ./release/xtraktor_0.2.0_amd64.deb
+sudo apt install ./release/xtraktor_0.3.0_amd64.deb
 ```
 
 Either way, this installs XTraktor to `/opt/XTraktor`, adds it to the menu under Sound & Video, and installs `ffmpeg` if it is missing. Run it from the menu or with `xtraktor`. To remove it: `sudo apt remove xtraktor`.
@@ -65,14 +65,14 @@ Without winget: download a Windows build linked from [ffmpeg.org/download.html](
 
 If XTraktor can't find ffmpeg it says so when it starts. Restart XTraktor after installing it.
 
-**2. Install XTraktor.** Download `XTraktor-Setup-0.2.0.exe` from the [latest release](https://github.com/donwildman/XTraktor/releases/latest) and run it. The installer isn't code-signed, so Windows SmartScreen may warn about it: click **More info**, then **Run anyway**. It installs for your user only (no administrator rights needed) and adds Start menu and desktop shortcuts. To remove it: *Settings → Apps → Installed apps → XTraktor → Uninstall*.
+**2. Install XTraktor.** Download `XTraktor-Setup-0.3.0.exe` from the [latest release](https://github.com/donwildman/XTraktor/releases/latest) and run it. To check the download, get `XTraktor-Setup-0.3.0.exe.sha256` from the same page and compare it with the output of `Get-FileHash XTraktor-Setup-0.3.0.exe` in PowerShell. The installer isn't code-signed, so Windows SmartScreen may warn about it: click **More info**, then **Run anyway**. It installs for your user only (no administrator rights needed) and adds Start menu and desktop shortcuts. To remove it: *Settings → Apps → Installed apps → XTraktor → Uninstall*.
 
 Or build it from source (needs [Bun](https://bun.sh) and [Git](https://git-scm.com)):
 
 ```powershell
 git clone https://github.com/donwildman/XTraktor.git; cd XTraktor
 bun install; bun run dist:win
-.\release\XTraktor-Setup-0.2.0.exe
+.\release\XTraktor-Setup-0.3.0.exe
 ```
 
 ## Use

@@ -2,13 +2,20 @@
 
 All notable changes to XTraktor. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- Windows version: an installer, `XTraktor-Setup-0.3.0.exe` (built with `bun run dist:win`). ffmpeg is not bundled; the README explains how to install it, and the app warns at startup if it can't find it.
+- On Windows the drive list shows USB sticks first, then other drives except the system drive, and Traktor's drive letters are used as they are, or found on another drive letter.
+
+### Fixed
+
+- The Device Library (`export.pdb`) is now edited in a local temporary folder and copied to the stick when the export is done. On a FAT32 stick under Windows, saving it in place failed with "Access is denied" and left the stick without an `export.pdb`.
+
 ## [0.2.0] - 2026-12-04
 
-### Windows (added to the release later)
-
-- A Windows installer, `XTraktor-Setup-0.2.0.exe` (built with `bun run dist:win`). ffmpeg is not bundled; the README explains how to install it, and the app warns at startup if it can't find it.
-- On Windows the drive list shows USB sticks first, then other drives except the system drive, and Traktor's drive letters are used as they are, or found on another drive letter.
-- The Device Library (`export.pdb`) is now edited in a local temporary folder and copied to the stick when the export is done. On a FAT32 stick under Windows, saving it in place failed with "Access is denied" and left the stick without an `export.pdb`.
+A Windows installer built from the 0.3.0 code (`XTraktor-Setup-0.2.0.exe`) was attached to this release afterwards.
 
 ### Added
 
@@ -33,5 +40,6 @@ First release.
 - Adds to an existing Rekordbox export without changing it, asks before replacing a playlist with the same name, and rolls back if an export fails.
 - Splash screen and logo; `.deb` installer for Linux Mint, Ubuntu and Debian.
 
+[0.3.0]: https://github.com/donwildman/XTraktor/releases/tag/v0.3.0
 [0.2.0]: https://github.com/donwildman/XTraktor/releases/tag/v0.2.0
 [0.1.0]: https://github.com/donwildman/XTraktor/releases/tag/v0.1.0
