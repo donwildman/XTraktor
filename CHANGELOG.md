@@ -4,6 +4,12 @@ All notable changes to XTraktor. Versions follow [Semantic Versioning](https://s
 
 ## [0.2.0] - 2026-12-04
 
+### Windows (added to the release later)
+
+- A Windows installer, `XTraktor-Setup-0.2.0.exe` (built with `bun run dist:win`). ffmpeg is not bundled; the README explains how to install it, and the app warns at startup if it can't find it.
+- On Windows the drive list shows USB sticks first, then other drives except the system drive, and Traktor's drive letters are used as they are, or found on another drive letter.
+- The Device Library (`export.pdb`) is now edited in a local temporary folder and copied to the stick when the export is done. On a FAT32 stick under Windows, saving it in place failed with "Access is denied" and left the stick without an `export.pdb`.
+
 ### Added
 
 - Traktor hot cues and memory cues are converted to the stick. Hot cues 1–8 land on pads A–H at the same millisecond, loops keep their length, cue names carry over (Traktor's unnamed "n.n." becomes "Cue 2" and so on), and every hot cue is also a memory cue. Traktor memory cues stay memory cues.

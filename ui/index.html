@@ -62,7 +62,7 @@ const checked = () => [...document.querySelectorAll("input.pl:checked")].map((c)
 
 function render() {
   if (!data) return;
-  $("file").textContent = data.file.split("/").pop();
+  $("file").textContent = data.file.split(/[\\/]/).pop();
   $("file").title = data.file;
   $("volumes").innerHTML = Object.entries(data.volumeMap).filter(([v]) => v.includes(":"))
     .map(([v, root]) => `<button class="vol" data-v="${esc(v)}" title="Change where ${esc(v)} is">${esc(v)} → ${esc(root || "not found")}</button>`).join(" ");

@@ -53,7 +53,9 @@ export function guessVolumeMap(xml: string, candidates: string[]): Record<string
   }
   for (const [volume, samples] of byVolume) {
     if (volume.startsWith("/") || !volume.includes(":")) { map[volume] = ""; continue; } // already a Unix path
-    for (const root of candidates) {
+    // On Windows a drive letter is tried as itself first, then on every other drive (a collection from another PC).
+    const roots = process.platform === "win32" && /^[a-z]:$/i.test(volume) ? [volume, ...candidates.filter((c) => c !== volume)] : candidates;
+    for (const root of roots) {
       const hits = samples.filter((s) => existsSync(root + s.replace(/\/:/g, "/"))).length;
       if (hits * 2 > samples.length) { map[volume] = root; break; }
     }
@@ -123,10 +125,16 @@ export function parseNml(xml: string, volumeMap: Record<string, string>): Playli
   return playlists;
 }
 
-export function loadNml(file: string, candidates = ["/mnt", "/media/" + (process.env.USER ?? "")].flatMap(listDirs)) {
+export function loadNml(file: string, candidates = defaultCandidates()) {
   const xml = readFileSync(file, "utf8");
   const volumeMap = guessVolumeMap(xml, candidates);
   return { volumeMap, playlists: parseNml(xml, volumeMap) };
+}
+
+/** Where a Traktor volume might be mounted: drive letters on Windows, mount folders on Linux. */
+function defaultCandidates(): string[] {
+  if (process.platform === "win32") return [..."CDEFGHIJKLMNOPQRSTUVWXYZ"].map((l) => `${l}:`).filter((d) => existsSync(`${d}/`));
+  return ["/mnt", "/media/" + (process.env.USER ?? "")].flatMap(listDirs);
 }
 
 function listDirs(dir: string): string[] {

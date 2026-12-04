@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, statSync, copyFileSync, cpSync, rmSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, statSync, copyFileSync, cpSync, rmSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { copyFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { OneLibrary, DeviceLibrary } from "rbox-js";
@@ -6,6 +7,7 @@ import type { Playlist, Track } from "./nml";
 import { writeAnalysis } from "./anlz";
 
 const DB_FILES = ["exportLibrary.db", "export.pdb", "exportExt.pdb"];
+const PDB_FILES = ["export.pdb", "exportExt.pdb"];
 // Empty Rekordbox-written databases for a fresh stick. The Electron main process repoints this at the app path,
 // because bundling hard-codes __dirname to the source folder.
 export const paths = { template: join(__dirname, "..", "assets", "template") };
@@ -15,11 +17,23 @@ export type Progress = (done: number, total: number, label: string) => void;
 
 const dbDir = (usbRoot: string) => join(usbRoot, "PIONEER", "rekordbox");
 
+// rbox's DeviceLibrary keeps its files open until the process exits (it has no close()), and save() renames a temp file
+// over export.pdb. On a FAT32 stick under Windows that rename fails while the file is open, and the stick is left with
+// no export.pdb. So the stick's .pdb pair is never opened by rbox: it is copied to a local folder, opened and saved
+// there, and copied back. Leftover folders from earlier runs are cleared when they are no longer open.
+const removeQuietly = (d: string) => { try { rmSync(d, { recursive: true, force: true }); } catch {} };
+function localPdbCopy(dir: string): string {
+  for (const d of readdirSync(tmpdir())) if (d.startsWith("xtraktor-")) removeQuietly(join(tmpdir(), d));
+  const work = mkdtempSync(join(tmpdir(), "xtraktor-"));
+  for (const f of PDB_FILES) if (existsSync(join(dir, f))) copyFileSync(join(dir, f), join(work, f));
+  return work;
+}
+
 /** Names of the given playlists that already exist on the stick. */
 export function findConflicts(usbRoot: string, names: string[]): string[] {
   const dir = dbDir(usbRoot);
   if (!existsSync(join(dir, "export.pdb"))) return [];
-  const existing = new Set(new DeviceLibrary(dir).getPlaylists().filter((p) => p.attribute === 0).map((p) => p.name));
+  const existing = new Set(new DeviceLibrary(localPdbCopy(dir)).getPlaylists().filter((p) => p.attribute === 0).map((p) => p.name));
   return names.filter((n) => existing.has(n));
 }
 
@@ -50,7 +64,8 @@ export async function exportPlaylists(usbRoot: string, playlists: Playlist[], re
     // Fresh stick: start from empty Rekordbox-written databases (scripts/make-template.ts). rbox 0.3.2's own
     // create() writes a OneLibrary schema its ORM can't use ("no such column", FK mismatch).
     if (fresh) cpSync(paths.template, dir, { recursive: true });
-    const dev = new DeviceLibrary(dir);
+    const work = localPdbCopy(dir); // see localPdbCopy: the .pdb pair is edited off the stick
+    const dev = new DeviceLibrary(work);
     one = new OneLibrary(dir);
     const report: Report = { playlists: 0, tracksAdded: 0, tracksReused: 0, filesCopied: 0, analysed: 0, replaced: [] };
 
@@ -163,6 +178,7 @@ export async function exportPlaylists(usbRoot: string, playlists: Playlist[], re
     if (devProp) { devProp.trackCount = devIds.size; dev.updateProperty(devProp); }
     dev.save();
     one.close();
+    for (const f of PDB_FILES) if (existsSync(join(work, f))) copyFileSync(join(work, f), join(dir, f));
     rmSync(backup, { recursive: true, force: true });
     return report;
   } catch (err) {

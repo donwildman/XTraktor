@@ -8,7 +8,8 @@
     "build": "bun build src/main.ts src/preload.ts --outdir dist --target node --format cjs --external electron --external rbox-js",
     "start": "bun run build && electron .",
     "test": "bun test",
-    "dist": "bun run build && electron-builder --linux deb"
+    "dist": "bun run build && electron-builder --linux deb",
+    "dist:win": "bun run build && electron-builder --win nsis"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
@@ -60,6 +61,22 @@
         "libuuid1",
         "libsecret-1-0"
       ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.png",
+      "executableName": "XTraktor"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "XTraktor",
+      "artifactName": "XTraktor-Setup-${version}.exe"
     },
     "extraResources": [
       {

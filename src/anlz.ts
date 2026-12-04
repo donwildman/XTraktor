@@ -20,6 +20,7 @@ export function decode(file: string): Promise<Float32Array> {
     execFile("ffmpeg", ["-v", "error", "-flags2", "+skip_manual", "-i", file, "-map", "0:a:0", "-ac", "1", "-ar", String(RATE), "-f", "f32le", "-"],
       { encoding: "buffer", maxBuffer: 1 << 30 },
       (err, out) => {
+        if ((err as NodeJS.ErrnoException | null)?.code === "ENOENT") return reject(new Error("ffmpeg was not found. Install it and make sure it is on your PATH (see the README)."));
         if (err) return reject(new Error(`ffmpeg could not decode ${file}: ${err.message}`));
         const pcm = new Float32Array(pad + (out.byteLength >> 2));
         pcm.set(new Float32Array(out.buffer, out.byteOffset, out.byteLength >> 2), pad);

@@ -2,7 +2,7 @@
 
 <h1 align="center">XTraktor</h1>
 
-<p align="center">Traktor playlists to a Rekordbox USB stick, on Linux.</p>
+<p align="center">Traktor playlists to a Rekordbox USB stick, on Linux and Windows.</p>
 
 XTraktor reads your Traktor `collection.nml`, shows its playlists, and exports the ones you tick to a USB stick that Pioneer decks can play. It writes the Rekordbox device library in both formats, so newer and older players can read the same stick:
 
@@ -16,7 +16,7 @@ Each exported track also gets Rekordbox analysis files with Traktor's beatgrid, 
 ## Features
 
 - Opens a Traktor collection and lists its playlists, grouped by Traktor folder, with a filter and per-playlist track counts.
-- Maps Traktor's Windows drive letters to Linux paths automatically (for example `D:` to `/mnt/Data`). Click a mapping to change it, and any track that can't be found is counted and shown, never silently dropped.
+- Finds your music from Traktor's drive letters automatically. On Linux it maps them to mount points (for example `D:` to `/mnt/Data`); on Windows it uses the same drive, or another drive letter if the collection came from a different PC. Click a mapping to change it, and any track that can't be found is counted and shown, never silently dropped.
 - Copies the audio to `Contents/<Artist>/<Album>/` on the stick, using the same naming Rekordbox uses (`:` becomes `_`, file names are capped at 44 characters and folders at 48).
 - Adds to an existing Rekordbox export without touching what is already there. A track already on the stick is reused, not copied twice.
 - If a playlist with the same name is already on the stick, it asks whether to replace it. Answer no and that playlist is left out of the export.
@@ -25,6 +25,8 @@ Each exported track also gets Rekordbox analysis files with Traktor's beatgrid, 
 - Converts Traktor cues the way Rekordbox does when it imports a Traktor collection: hot cue 1–8 become pads A–H, loops keep their length, cue names carry over (Traktor's unnamed "n.n." becomes "Cue 2" and so on), and every hot cue is also a memory cue. Traktor memory cues stay memory cues. On a Rekordbox-converted reference stick this matches Rekordbox's cues exactly on every track whose cues hadn't changed since (81 of 83).
 
 ## Install
+
+### Linux
 
 On Linux Mint, Ubuntu or Debian (x64), download the `.deb` from the [latest release](https://github.com/donwildman/XTraktor/releases/latest) and install it:
 
@@ -47,15 +49,41 @@ sudo apt install ./release/xtraktor_0.2.0_amd64.deb
 
 Either way, this installs XTraktor to `/opt/XTraktor`, adds it to the menu under Sound & Video, and installs `ffmpeg` if it is missing. Run it from the menu or with `xtraktor`. To remove it: `sudo apt remove xtraktor`.
 
+### Windows
+
+Requires Windows 10 or 11 (x64) and [ffmpeg](https://ffmpeg.org/download.html), which is not included in the installer.
+
+**1. Install ffmpeg.** XTraktor uses it to read your audio for the waveforms. The easiest way is winget, which comes with Windows 10 and 11. Open **Terminal** (or PowerShell) and run:
+
+```powershell
+winget install ffmpeg
+```
+
+Then close the terminal, open a new one, and check it works with `ffmpeg -version`.
+
+Without winget: download a Windows build linked from [ffmpeg.org/download.html](https://ffmpeg.org/download.html) (for example the "release essentials" zip from gyan.dev), extract it to a folder such as `C:\ffmpeg`, and add its `bin` folder (`C:\ffmpeg\bin`) to your PATH: Start → *Edit environment variables for your account* → select **Path** → **Edit** → **New** → paste the folder → **OK**.
+
+If XTraktor can't find ffmpeg it says so when it starts. Restart XTraktor after installing it.
+
+**2. Install XTraktor.** Download `XTraktor-Setup-0.2.0.exe` from the [latest release](https://github.com/donwildman/XTraktor/releases/latest) and run it. The installer isn't code-signed, so Windows SmartScreen may warn about it: click **More info**, then **Run anyway**. It installs for your user only (no administrator rights needed) and adds Start menu and desktop shortcuts. To remove it: *Settings → Apps → Installed apps → XTraktor → Uninstall*.
+
+Or build it from source (needs [Bun](https://bun.sh) and [Git](https://git-scm.com)):
+
+```powershell
+git clone https://github.com/donwildman/XTraktor.git; cd XTraktor
+bun install; bun run dist:win
+.\release\XTraktor-Setup-0.2.0.exe
+```
+
 ## Use
 
-1. Click **Open Traktor collection…** and choose your `collection.nml` (in Traktor: *File → Export Collection*, or the one in Traktor's root folder). You can also start the app with a path: `xtraktor ~/collection.nml`.
+1. Click **Open Traktor collection…** and choose your `collection.nml` (in Traktor: *File → Export Collection*, or the one in Traktor's root folder, on Windows usually `Documents\Native Instruments\Traktor <version>`). On Linux you can also start the app with a path: `xtraktor ~/collection.nml`.
 2. Check the drive mappings in the header. They should point to where Traktor's music folder lives on this machine.
 3. Tick the playlists you want. Ticking a folder ticks every playlist in it.
-4. Choose the USB stick in the drive list. Removable drives are listed first, and **Other folder…** picks any folder.
+4. Choose the USB stick in the drive list. Removable drives are listed first (on Windows, other drives except the system drive follow, for external hard drives), and **Other folder…** picks any folder.
 5. Click **Export**. The status line reports playlists, new tracks, files copied and tracks analysed.
 
-Eject the stick properly before you unplug it.
+Eject the stick properly before you unplug it (on Windows: right-click the drive in File Explorer → **Eject**).
 
 ## How it works
 
@@ -83,13 +111,14 @@ USB stick ◄── exporter (src/exporter.ts) ◄────┤  copies audio,
 
 ## Development
 
-Requires [Bun](https://bun.sh) and `ffmpeg`.
+Requires [Bun](https://bun.sh) and `ffmpeg` on your PATH.
 
 ```sh
 bun install          # dependencies
 bun start            # build and run the app (bun start -- path/to/collection.nml to open one)
 bun test             # parser, exporter and analysis tests
-bun run dist         # build the .deb into release/
+bun run dist         # build the .deb into release/ (on Linux)
+bun run dist:win     # build the Windows installer into release/ (on Windows)
 ```
 
 | Path | What it is |
