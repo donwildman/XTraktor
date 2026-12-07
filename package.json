@@ -8,9 +8,10 @@
     "build": "bun build src/main.ts src/preload.ts --outdir dist --target node --format cjs --external electron --external rbox-js",
     "start": "bun run build && electron .",
     "test": "bun test",
-    "dist": "bun run build && electron-builder --linux deb",
-    "dist:win": "bun run build && electron-builder --win nsis",
-    "dist:mac": "bun run build && electron-builder --mac"
+    "deps:all": "bun install --no-save --os='*' --cpu='*'",
+    "dist": "bun run deps:all && bun run build && electron-builder --linux deb",
+    "dist:win": "bun run deps:all && bun run build && electron-builder --win nsis",
+    "dist:mac": "bun run deps:all && bun run build && electron-builder --mac"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
