@@ -7,3 +7,4 @@ stick-backup-*/
 test/fixture/
 # project notes, kept local
 ISA.md
+.DS_Store

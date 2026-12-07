@@ -2,6 +2,18 @@
 
 All notable changes to XTraktor. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-07
+
+### Added
+
+- macOS version: `bun run dist:mac` builds a `.dmg` and `.zip` for Apple Silicon and for Intel, ad-hoc signed. ffmpeg is not bundled; the app finds Homebrew's ffmpeg even when opened from Finder.
+- On macOS the drive list shows every volume in `/Volumes` except the startup disk.
+- Traktor collections from a Mac work: a volume name like "Macintosh HD" maps to the startup disk, and other volume names are found in `/Volumes` (or the Linux mount folders).
+
+### Fixed
+
+- After an export on macOS, the `._` AppleDouble files macOS writes on FAT32 sticks are removed.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added

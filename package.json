@@ -1,6 +1,6 @@
 {
   "name": "xtraktor",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "XTraktor: Traktor playlists to Rekordbox USB",
   "main": "dist/main.js",
   "license": "GPL-3.0-only",
@@ -9,7 +9,8 @@
     "start": "bun run build && electron .",
     "test": "bun test",
     "dist": "bun run build && electron-builder --linux deb",
-    "dist:win": "bun run build && electron-builder --win nsis"
+    "dist:win": "bun run build && electron-builder --win nsis",
+    "dist:mac": "bun run build && electron-builder --mac"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
@@ -77,6 +78,29 @@
       "createStartMenuShortcut": true,
       "shortcutName": "XTraktor",
       "artifactName": "XTraktor-Setup-${version}.exe"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "category": "public.app-category.music",
+      "identity": "-",
+      "artifactName": "XTraktor-${version}-${arch}.${ext}",
+      "hardenedRuntime": false
     },
     "extraResources": [
       {

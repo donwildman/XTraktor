@@ -1,9 +1,12 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
 import { execFile } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, realpathSync, statfsSync } from "node:fs";
 import { join } from "node:path";
 import { parseNml, loadNml, type Playlist } from "./nml";
 import { exportPlaylists, findConflicts, paths } from "./exporter";
+
+// Apps started from Finder get a bare PATH, so add Homebrew's bin folders to find ffmpeg.
+if (process.platform === "darwin") process.env.PATH = ["/opt/homebrew/bin", "/usr/local/bin", process.env.PATH].join(":");
 
 let win: BrowserWindow;
 let nml: { file: string; xml: string; volumeMap: Record<string, string>; playlists: Playlist[] } | null = null;
@@ -70,8 +73,19 @@ const listWindowsDrives = () =>
     ),
   );
 
+/** macOS: every mounted volume in /Volumes except the boot disk. */
+const listMacDrives = (): Drive[] =>
+  readdirSync("/Volumes")
+    .map((name) => join("/Volumes", name))
+    .filter((p) => { try { return realpathSync(p) !== "/"; } catch { return false; } })
+    .map((p) => {
+      let total = "";
+      try { const s = statfsSync(p); total = ` (${size(s.blocks * s.bsize)})`; } catch {}
+      return { path: p, label: `${p.slice("/Volumes/".length)}${total}` };
+    });
+
 ipcMain.handle("list-drives", () =>
-  process.platform === "win32" ? listWindowsDrives() : new Promise((resolve) =>
+  process.platform === "win32" ? listWindowsDrives() : process.platform === "darwin" ? listMacDrives() : new Promise((resolve) =>
     execFile("lsblk", ["-J", "-o", "NAME,LABEL,MOUNTPOINT,RM,SIZE,FSTYPE"], (err, out) => {
       if (err) return resolve([]);
       const flat = (ds: any[]): any[] => ds.flatMap((d) => [d, ...flat(d.children ?? [])]);
@@ -108,6 +122,8 @@ ipcMain.handle("export", async (_e, names: string[], usbRoot: string) => {
   }
   if (!selected.length) return { playlists: 0, tracksAdded: 0, tracksReused: 0, filesCopied: 0, replaced: [], skipped: names };
   const report = await exportPlaylists(usbRoot, selected, replace, (done, total, label) => win.webContents.send("progress", done, total, label));
+  // macOS writes a "._" AppleDouble file beside every file and folder it touches on a FAT stick; remove them.
+  if (process.platform === "darwin") await new Promise((r) => execFile("dot_clean", ["-m", usbRoot], r));
   return { ...report, skipped: names.filter((n) => !selected.some((p) => p.name === n)) };
 });
 
@@ -141,7 +157,7 @@ app.whenReady().then(() => {
 });
 app.on("window-all-closed", () => app.quit());
 
-/** ffmpeg decodes the audio for the waveforms. The Linux .deb depends on it; on Windows the user installs it. */
+/** ffmpeg decodes the audio for the waveforms. The Linux .deb depends on it; on Windows and macOS the user installs it. */
 function checkFfmpeg() {
   execFile("ffmpeg", ["-version"], { windowsHide: true }, (err) => {
     if (!err) return;
@@ -152,7 +168,7 @@ function checkFfmpeg() {
         defaultId: 0,
         cancelId: 1,
         message: "ffmpeg was not found",
-        detail: "XTraktor needs ffmpeg to analyse tracks for the decks. Install it, make sure it is on your PATH, then restart XTraktor.\n\nOn Windows: open a terminal and run  winget install ffmpeg",
+        detail: "XTraktor needs ffmpeg to analyse tracks for the decks. Install it, make sure it is on your PATH, then restart XTraktor.\n\nOn Windows: open a terminal and run  winget install ffmpeg\nOn macOS: open Terminal and run  brew install ffmpeg",
       })
       .then(({ response }) => response === 0 && shell.openExternal("https://ffmpeg.org/download.html"));
   });

@@ -52,9 +52,13 @@ export function guessVolumeMap(xml: string, candidates: string[]): Record<string
     byVolume.set(m[3], list);
   }
   for (const [volume, samples] of byVolume) {
-    if (volume.startsWith("/") || !volume.includes(":")) { map[volume] = ""; continue; } // already a Unix path
+    if (volume.startsWith("/")) { map[volume] = ""; continue; } // already a Unix path
+    // A macOS volume name ("Macintosh HD", "Music SSD"): the boot volume is "/" itself, other disks sit in /Volumes.
+    const macVolume = !volume.includes(":");
+    if (macVolume) map[volume] = "";
     // On Windows a drive letter is tried as itself first, then on every other drive (a collection from another PC).
-    const roots = process.platform === "win32" && /^[a-z]:$/i.test(volume) ? [volume, ...candidates.filter((c) => c !== volume)] : candidates;
+    const roots = macVolume ? ["", ...candidates]
+      : process.platform === "win32" && /^[a-z]:$/i.test(volume) ? [volume, ...candidates.filter((c) => c !== volume)] : candidates;
     for (const root of roots) {
       const hits = samples.filter((s) => existsSync(root + s.replace(/\/:/g, "/"))).length;
       if (hits * 2 > samples.length) { map[volume] = root; break; }
@@ -131,9 +135,10 @@ export function loadNml(file: string, candidates = defaultCandidates()) {
   return { volumeMap, playlists: parseNml(xml, volumeMap) };
 }
 
-/** Where a Traktor volume might be mounted: drive letters on Windows, mount folders on Linux. */
+/** Where a Traktor volume might be mounted: drive letters on Windows, /Volumes on macOS, mount folders on Linux. */
 function defaultCandidates(): string[] {
   if (process.platform === "win32") return [..."CDEFGHIJKLMNOPQRSTUVWXYZ"].map((l) => `${l}:`).filter((d) => existsSync(`${d}/`));
+  if (process.platform === "darwin") return listDirs("/Volumes");
   return ["/mnt", "/media/" + (process.env.USER ?? "")].flatMap(listDirs);
 }
 

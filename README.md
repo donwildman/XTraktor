@@ -2,7 +2,7 @@
 
 <h1 align="center">XTraktor</h1>
 
-<p align="center">Traktor playlists to a Rekordbox USB stick, on Linux and Windows.</p>
+<p align="center">Traktor playlists to a Rekordbox USB stick, on Linux, Windows and macOS.</p>
 
 XTraktor reads your Traktor `collection.nml`, shows its playlists, and exports the ones you tick to a USB stick that Pioneer decks can play. It writes the Rekordbox device library in both formats, so newer and older players can read the same stick:
 
@@ -31,20 +31,20 @@ Each exported track also gets Rekordbox analysis files with Traktor's beatgrid, 
 On Linux Mint, Ubuntu or Debian (x64), download the `.deb` from the [latest release](https://github.com/donwildman/XTraktor/releases/latest) and install it:
 
 ```sh
-wget https://github.com/donwildman/XTraktor/releases/download/v0.3.0/xtraktor_0.3.0_amd64.deb
-sudo apt install ./xtraktor_0.3.0_amd64.deb
+wget https://github.com/donwildman/XTraktor/releases/download/v0.4.0/xtraktor_0.4.0_amd64.deb
+sudo apt install ./xtraktor_0.4.0_amd64.deb
 ```
 
-Without a terminal: download `xtraktor_0.3.0_amd64.deb` from the [release page](https://github.com/donwildman/XTraktor/releases/latest), double-click it in your file manager, and click **Install** in the package installer that opens.
+Without a terminal: download `xtraktor_0.4.0_amd64.deb` from the [release page](https://github.com/donwildman/XTraktor/releases/latest), double-click it in your file manager, and click **Install** in the package installer that opens.
 
-To check the download, get `xtraktor_0.3.0_amd64.deb.sha256` from the same page and run `sha256sum -c xtraktor_0.3.0_amd64.deb.sha256` in the folder holding both files.
+To check the download, get `xtraktor_0.4.0_amd64.deb.sha256` from the same page and run `sha256sum -c xtraktor_0.4.0_amd64.deb.sha256` in the folder holding both files.
 
 Or build it from source:
 
 ```sh
 git clone https://github.com/donwildman/XTraktor.git && cd XTraktor
 bun install && bun run dist
-sudo apt install ./release/xtraktor_0.3.0_amd64.deb
+sudo apt install ./release/xtraktor_0.4.0_amd64.deb
 ```
 
 Either way, this installs XTraktor to `/opt/XTraktor`, adds it to the menu under Sound & Video, and installs `ffmpeg` if it is missing. Run it from the menu or with `xtraktor`. To remove it: `sudo apt remove xtraktor`.
@@ -65,15 +65,33 @@ Without winget: download a Windows build linked from [ffmpeg.org/download.html](
 
 If XTraktor can't find ffmpeg it says so when it starts. Restart XTraktor after installing it.
 
-**2. Install XTraktor.** Download `XTraktor-Setup-0.3.0.exe` from the [latest release](https://github.com/donwildman/XTraktor/releases/latest) and run it. To check the download, get `XTraktor-Setup-0.3.0.exe.sha256` from the same page and compare it with the output of `Get-FileHash XTraktor-Setup-0.3.0.exe` in PowerShell. The installer isn't code-signed, so Windows SmartScreen may warn about it: click **More info**, then **Run anyway**. It installs for your user only (no administrator rights needed) and adds Start menu and desktop shortcuts. To remove it: *Settings → Apps → Installed apps → XTraktor → Uninstall*.
+**2. Install XTraktor.** Download `XTraktor-Setup-0.4.0.exe` from the [latest release](https://github.com/donwildman/XTraktor/releases/latest) and run it. To check the download, get `XTraktor-Setup-0.4.0.exe.sha256` from the same page and compare it with the output of `Get-FileHash XTraktor-Setup-0.4.0.exe` in PowerShell. The installer isn't code-signed, so Windows SmartScreen may warn about it: click **More info**, then **Run anyway**. It installs for your user only (no administrator rights needed) and adds Start menu and desktop shortcuts. To remove it: *Settings → Apps → Installed apps → XTraktor → Uninstall*.
 
 Or build it from source (needs [Bun](https://bun.sh) and [Git](https://git-scm.com)):
 
 ```powershell
 git clone https://github.com/donwildman/XTraktor.git; cd XTraktor
 bun install; bun run dist:win
-.\release\XTraktor-Setup-0.3.0.exe
+.\release\XTraktor-Setup-0.4.0.exe
 ```
+
+### macOS
+
+Requires macOS 11 or later, on Apple Silicon or Intel, and [ffmpeg](https://ffmpeg.org/download.html). The easiest way to get ffmpeg is [Homebrew](https://brew.sh): open **Terminal** and run `brew install ffmpeg`. If XTraktor can't find ffmpeg it says so when it starts.
+
+Download `XTraktor-0.4.0-arm64.dmg` (Apple Silicon) or `XTraktor-0.4.0-x64.dmg` (Intel) from the [latest release](https://github.com/donwildman/XTraktor/releases/latest), open it and drag XTraktor to Applications. To check the download, run `shasum -a 256 -c XTraktor-0.4.0-arm64.dmg.sha256` with both files in the same folder.
+
+Or build it from source (needs [Bun](https://bun.sh)):
+
+```sh
+git clone https://github.com/donwildman/XTraktor.git && cd XTraktor
+bun install && bun run dist:mac
+open release/XTraktor-0.4.0-arm64.dmg   # or XTraktor-0.4.0-x64.dmg on an Intel Mac
+```
+
+The app isn't signed with an Apple developer ID, so the first time you open it, right-click it in Applications and choose **Open**, then **Open** again. A downloaded copy may instead be blocked as "damaged"; run `xattr -dr com.apple.quarantine /Applications/XTraktor.app` once to allow it.
+
+On a Mac, Traktor's volume names map to the startup disk or to `/Volumes/<name>`, and USB sticks are listed from `/Volumes`. After each export XTraktor removes the `._` files macOS leaves on FAT32 sticks.
 
 ## Use
 
@@ -118,6 +136,7 @@ bun install          # dependencies
 bun start            # build and run the app (bun start -- path/to/collection.nml to open one)
 bun test             # parser, exporter and analysis tests
 bun run dist         # build the .deb into release/ (on Linux)
+bun run dist:mac     # build the Apple Silicon and Intel .dmg and .zip into release/ (on macOS)
 bun run dist:win     # build the Windows installer into release/ (on Windows)
 ```
 

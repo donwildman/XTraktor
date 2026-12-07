@@ -1,6 +1,6 @@
 import { test, expect } from "bun:test";
 import { existsSync } from "node:fs";
-import { loadNml, parseNml, localPath } from "./nml";
+import { loadNml, parseNml, localPath, guessVolumeMap } from "./nml";
 
 // collection.nml is the developer's own Traktor collection and is not in the repo; these tests skip without it.
 const COLLECTION = `${import.meta.dir}/../collection.nml`;
@@ -35,4 +35,16 @@ test.skipIf(!HAVE)("maps metadata: key, bpm, rating, bitrate", () => {
 
 test("localPath joins volume map and Traktor dir syntax", () => {
   expect(localPath("D:", "/:tunes/:new/:", "a.mp3", { "D:": "/mnt/Data" })).toBe("/mnt/Data/tunes/new/a.mp3");
+});
+
+test("macOS volume names: boot volume is /, other disks are found in /Volumes-style candidates", () => {
+  const { mkdtempSync, mkdirSync, writeFileSync } = require("node:fs");
+  const { join } = require("node:path");
+  const volumes = mkdtempSync(join(require("node:os").tmpdir(), "vols-"));
+  mkdirSync(join(volumes, "Music SSD", "tunes"), { recursive: true });
+  writeFileSync(join(volumes, "Music SSD", "tunes", "a.mp3"), "");
+  const xml = `<LOCATION DIR="/:tunes/:" FILE="a.mp3" VOLUME="Music SSD"><LOCATION DIR="/:nowhere/:" FILE="b.mp3" VOLUME="Macintosh HD">`;
+  const map = guessVolumeMap(xml, [join(volumes, "Other"), join(volumes, "Music SSD")]);
+  expect(map["Music SSD"]).toBe(join(volumes, "Music SSD"));
+  expect(map["Macintosh HD"]).toBe("");
 });
